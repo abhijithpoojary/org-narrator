@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Einstein_Auto__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When ticked, Org Narrator asks Einstein to explain every object story and org guide automatically. Only the page's own sentences are sent, never code or records. Off by default.</description>
+    <label>Einstein Automatic</label>
+    <type>Checkbox</type>
+</CustomField>

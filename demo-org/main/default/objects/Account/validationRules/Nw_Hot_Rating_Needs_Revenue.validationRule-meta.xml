@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nw_Hot_Rating_Needs_Revenue</fullName>
+    <active>true</active>
+    <description>Northwind demo: a Hot rating is only for accounts with at least 1,000,000 annual revenue. Test data for Org Narrator.</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Rating),
+    ISPICKVAL(Rating, 'Hot'),
+    OR(ISBLANK(AnnualRevenue), AnnualRevenue &lt; 1000000)
+)</errorConditionFormula>
+    <errorDisplayField>Rating</errorDisplayField>
+    <errorMessage>Only accounts with at least 1,000,000 annual revenue can be rated Hot.</errorMessage>
+</ValidationRule>

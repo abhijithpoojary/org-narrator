@@ -1,0 +1,531 @@
+<template>
+    <div class={rootClass} tabindex="-1" onkeydown={handleRootKeydown}>
+        <!-- ===== Header: brand, actions, object search ===== -->
+        <header class="nr-hero">
+            <div class="nr-hero__top">
+                <div class="nr-brand">
+                    <span class="nr-logo">
+                        <lightning-icon icon-name="utility:knowledge_base" size="small" class="nr-icon-white"></lightning-icon>
+                    </span>
+                    <div>
+                        <h1 class="nr-title">Org Narrator</h1>
+                        <p class="nr-subtitle">{subtitle}</p>
+                    </div>
+                </div>
+                <div class="nr-actions">
+                    <template lwc:if={showStoryActions}>
+                        <button class="nr-btn" type="button" title="Download this story as a Markdown file" onclick={exportStory}>
+                            <lightning-icon icon-name="utility:download" size="x-small" class="nr-icon-muted"></lightning-icon>
+                            <span class="nr-btn__label">Export</span>
+                        </button>
+                        <button class="nr-btn" type="button" onclick={toggleAll}>{toggleAllLabel}</button>
+                    </template>
+                    <template lwc:if={showEinsteinButton}>
+                        <button class="nr-btn nr-btn_ai" type="button" title="Explain this object with Einstein (opt-in)" disabled={einsteinDisabled} onclick={askEinstein}>
+                            <lightning-icon icon-name="utility:einstein" size="x-small" class="nr-icon-muted"></lightning-icon>
+                            <span class="nr-btn__label">Explain with Einstein</span>
+                        </button>
+                    </template>
+                    <template lwc:if={showAutoOff}>
+                        <button class="nr-btn nr-btn_ai" type="button" title="Einstein explains every object for everyone in this org. Click to turn it off." disabled={savingAuto} onclick={turnOffAuto}>
+                            <lightning-icon icon-name="utility:einstein" size="x-small" class="nr-icon-muted"></lightning-icon>
+                            <span class="nr-btn__label">Einstein: automatic</span>
+                        </button>
+                    </template>
+                    <button
+                        class="nr-btn nr-btn_fs"
+                        type="button"
+                        title={fullscreenTitle}
+                        aria-pressed={fullscreenPressed}
+                        onclick={toggleFullscreen}
+                    >
+                        <lightning-icon icon-name={fullscreenIcon} size="x-small" class="nr-icon-muted"></lightning-icon>
+                        <span class="nr-btn__label">{fullscreenLabel}</span>
+                    </button>
+                    <button
+                        class="nr-btn nr-btn_icon"
+                        type="button"
+                        title="Re-read the org"
+                        aria-label="Refresh"
+                        disabled={refreshDisabled}
+                        onclick={handleRefresh}
+                    >
+                        <lightning-icon icon-name="utility:refresh" size="x-small" class="nr-icon-muted"></lightning-icon>
+                    </button>
+                </div>
+            </div>
+
+            <template lwc:if={showViewTabs}>
+                <nav class="nr-views" role="tablist" aria-label="Org Narrator views">
+                    <button class={storyTabClass} type="button" role="tab" aria-selected={storyTabSelected} data-view="story" onclick={handleViewClick}>
+                        <lightning-icon icon-name="utility:knowledge_base" size="xx-small" class="nr-view__icon"></lightning-icon>
+                        Object story
+                    </button>
+                    <button class={unusedTabClass} type="button" role="tab" aria-selected={unusedTabSelected} data-view="unused" onclick={handleViewClick}>
+                        <lightning-icon icon-name="utility:filter" size="xx-small" class="nr-view__icon"></lightning-icon>
+                        Unused fields
+                    </button>
+                    <button class={guideTabClass} type="button" role="tab" aria-selected={guideTabSelected} data-view="guide" onclick={handleViewClick}>
+                        <lightning-icon icon-name="utility:description" size="xx-small" class="nr-view__icon"></lightning-icon>
+                        Org guide
+                    </button>
+                </nav>
+            </template>
+
+            <template lwc:if={showObjectPicker}>
+                <div class="nr-search">
+                    <div class={searchBoxClass}>
+                        <lightning-icon icon-name="utility:search" size="x-small" class="nr-icon-muted"></lightning-icon>
+                        <input
+                            class="nr-search__input"
+                            type="text"
+                            role="combobox"
+                            aria-label="Search objects"
+                            aria-autocomplete="list"
+                            aria-expanded={dropdownOpenText}
+                            placeholder="Search objects by name or API name, e.g. opp or __c"
+                            autocomplete="off"
+                            spellcheck="false"
+                            value={searchTerm}
+                            onfocus={handleSearchFocus}
+                            onclick={handleSearchClick}
+                            onblur={handleSearchBlur}
+                            oninput={handleSearchInput}
+                            onkeydown={handleSearchKeydown}
+                        />
+                        <template lwc:if={searchTerm}>
+                            <button
+                                class="nr-clear"
+                                type="button"
+                                aria-label="Clear search"
+                                onmousedown={keepFocus}
+                                onclick={clearSearch}
+                            >
+                                <lightning-icon icon-name="utility:close" size="xx-small" class="nr-icon-muted"></lightning-icon>
+                            </button>
+                        </template>
+                        <button
+                            class={customToggleClass}
+                            type="button"
+                            title={customToggleTitle}
+                            aria-pressed={customOnlyPressed}
+                            onmousedown={keepFocus}
+                            onclick={toggleCustomOnly}
+                        >
+                            <span class="nr-toggle__dot"></span>Custom only
+                        </button>
+                        <span class="nr-kbd">{optionCountLabel}</span>
+                    </div>
+
+                    <template lwc:if={dropdownOpen}>
+                        <div class="nr-dropdown" onmousedown={keepFocus}>
+                        <ul class="nr-list" role="listbox" aria-label="Matching objects">
+                            <template for:each={matches} for:item="m">
+                                <li
+                                    key={m.value}
+                                    role="option"
+                                    aria-selected={m.isActive}
+                                    class={m.cssClass}
+                                    data-value={m.value}
+                                    onmousedown={handleOptionPick}
+                                >
+                                    <span class="nr-opt__name">{m.name}</span>
+                                    <span class="nr-opt__api">({m.value})</span>
+                                </li>
+                            </template>
+                            <template lwc:if={pickerNote}>
+                                <li class="nr-opt__note">{pickerNote}</li>
+                            </template>
+                        </ul>
+                        <template lwc:if={showAlphabet}>
+                            <nav class="nr-az" aria-label="Jump to objects starting with a letter">
+                                <template for:each={alphabet} for:item="a">
+                                    <button
+                                        key={a.letter}
+                                        type="button"
+                                        class={a.cssClass}
+                                        title={a.title}
+                                        aria-disabled={a.ariaDisabled}
+                                        data-letter={a.letter}
+                                        onmousedown={handleLetterPick}
+                                    >
+                                        {a.letter}
+                                    </button>
+                                </template>
+                            </nav>
+                        </template>
+                        </div>
+                    </template>
+                </div>
+
+                <template lwc:if={showQuickPicks}>
+                    <div class="nr-quick">
+                        <span class="nr-quick__label">Popular</span>
+                        <template for:each={quickPicks} for:item="q">
+                            <button key={q.value} class="nr-chip" type="button" data-value={q.value} onclick={handleQuickPick}>
+                                {q.label}
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </header>
+
+
+        <!-- ===== Unused fields (org-wide scan) ===== -->
+        <!-- Both views stay mounted once opened (hidden with CSS), so switching keeps their state -->
+        <template lwc:if={guideMounted}>
+            <div class={guideContentClass}>
+                <c-org-narrator-guide einstein-auto={einsteinAuto} einstein-available={einsteinAvailable}></c-org-narrator-guide>
+            </div>
+        </template>
+
+        <template lwc:if={unusedMounted}>
+            <div class={unusedContentClass}>
+                <c-org-narrator-unused-fields embedded onopenfield={handleOpenField}></c-org-narrator-unused-fields>
+            </div>
+        </template>
+
+        <div class={storyContentClass}>
+            <!-- ===== Loading skeleton ===== -->
+            <template lwc:if={loading}>
+                <template lwc:if={showProgress}>
+                    <div class="nr-prog-backdrop">
+                    <div class="nr-prog" role="dialog" aria-modal="true" aria-live="polite" aria-label="Loading">
+                        <div class="nr-prog__head">
+                            <span class="nr-prog__spinner" aria-hidden="true"></span>
+                            <p class="nr-prog__title">{progressTitle}</p>
+                        </div>
+                        <ul class="nr-prog__steps">
+                            <template for:each={progressSteps} for:item="s">
+                                <li key={s.key} class={s.cssClass}>
+                                    <span class="nr-prog__mark" aria-hidden="true"></span>
+                                    <span>{s.text}</span>
+                                </li>
+                            </template>
+                        </ul>
+                        <template lwc:if={progressSlow}>
+                            <p class="nr-prog__note">{progressSlowText}</p>
+                        </template>
+                        <template lwc:if={progressVerySlow}>
+                            <div class="nr-prog__slow">
+                                <p class="nr-prog__note is-slow">{progressVerySlowText}</p>
+                                <button class="nr-btn nr-prog__cancel" type="button" onclick={cancelLoad}>Cancel</button>
+                            </div>
+                        </template>
+                    </div>
+                    </div>
+                </template>
+                <div class="nr-skeleton" aria-busy="true" aria-label="Reading the org">
+                    <div class="nr-skel nr-skel_title"></div>
+                    <div class="nr-skel-row">
+                        <div class="nr-skel nr-skel_stat"></div>
+                        <div class="nr-skel nr-skel_stat"></div>
+                        <div class="nr-skel nr-skel_stat"></div>
+                        <div class="nr-skel nr-skel_stat"></div>
+                    </div>
+                    <div class="nr-skel nr-skel_card"></div>
+                    <div class="nr-skel nr-skel_card"></div>
+                </div>
+            </template>
+
+            <!-- ===== Error ===== -->
+            <template lwc:if={error}>
+                <div class="nr-alert" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" class="nr-icon-rose"></lightning-icon>
+                    <span>{error}</span>
+                </div>
+            </template>
+
+            <!-- ===== Empty state ===== -->
+            <template lwc:if={showEmptyState}>
+                <div class="nr-empty-state">
+                    <div class="nr-empty-state__orb">
+                        <lightning-icon icon-name="utility:search" size="small" class="nr-icon-indigo"></lightning-icon>
+                    </div>
+                    <h2 class="nr-empty-state__title">Pick an object to read its story</h2>
+                    <p class="nr-empty-state__text">
+                        Org Narrator walks through Salesforce's order of execution: flows, triggers and the Apex
+                        they call, explained one sentence at a time.
+                    </p>
+                </div>
+            </template>
+
+            <!-- ===== Result ===== -->
+            <template lwc:if={hasResult}>
+                <section class="nr-summary">
+                    <p class="nr-eyebrow">Save order for</p>
+                    <h2 class="nr-object">
+                        {objectLabel}
+                        <span class="nr-object__api">{selected}</span>
+                    </h2>
+                    <p class="nr-summary__text">{summary}</p>
+                    <template lwc:if={aiConfirm}>
+                        <div class="nr-ai-confirm" role="alertdialog" aria-label="Explain with Einstein">
+                            <p><b>Explain {objectLabel} with Einstein?</b></p>
+                            <p>
+                                Einstein, Salesforce's own AI, writes a short explanation of this object and of each automation card.
+                                It runs inside Salesforce. Only the sentences already on this page are sent (labels, values, messages and
+                                examples), never code or records. Einstein can make mistakes: the rule-based text stays under each paragraph.
+                            </p>
+                            <template lwc:if={canEditSettings}>
+                                <p class="nr-ai-confirm__org">
+                                    As an admin you can also make this automatic: every object story, for everyone in this org, and the
+                                    org guide once it's built. It uses Einstein requests in this org, and you can turn it off from the
+                                    header at any time.
+                                </p>
+                            </template>
+                            <div class="nr-ai-confirm__actions">
+                                <button class="nr-btn nr-btn_ai" type="button" onclick={runEinstein}>Explain with Einstein</button>
+                                <template lwc:if={canEditSettings}>
+                                    <button class="nr-btn" type="button" disabled={savingAuto} onclick={turnOnAuto}>Always explain, for everyone</button>
+                                </template>
+                                <button class="nr-btn" type="button" onclick={cancelEinstein}>Cancel</button>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:if={aiBusy}>
+                        <p class="nr-ai-busy"><span class="nr-ai-spinner" aria-hidden="true"></span>Einstein is writing…</p>
+                    </template>
+                    <template lwc:if={aiSummary}>
+                        <div class="nr-ai">
+                            <p class="nr-ai__tag"><lightning-icon icon-name="utility:einstein" size="xx-small" class="nr-ai__icon"></lightning-icon>Explained by Einstein AI</p>
+                            <p>{aiSummary}</p>
+                        </div>
+                    </template>
+                    <template lwc:if={hasEinstein}>
+                        <p class="nr-ai__note">
+                            Einstein AI wrote these paragraphs from the rule-based text on this page. Check them before you share them.
+                            <button class="nr-ai__clear" type="button" onclick={clearEinstein}>Remove Einstein text</button>
+                        </p>
+                    </template>
+                    <template lwc:if={aiNote}><p class="nr-ai__note">{aiNote}</p></template>
+                    <div class="nr-stats">
+                        <template for:each={stats} for:item="s">
+                            <div key={s.key} class={s.cssClass}>
+                                <span class="nr-stat__value">{s.value}</span>
+                                <span class="nr-stat__label">{s.label}</span>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <ol class="nr-timeline">
+                    <template for:each={viewStages} for:item="stage">
+                        <li key={stage.key} class={stage.cssClass} style={stage.style}>
+                            <div class="nr-node" aria-hidden="true">{stage.number}</div>
+                            <div class="nr-stage__body">
+                                <div class="nr-stage__head">
+                                    <lightning-icon icon-name={stage.icon} size="x-small" class="nr-icon-tone"></lightning-icon>
+                                    <h3 class="nr-stage__title">{stage.title}</h3>
+                                    <span class="nr-count">{stage.countLabel}</span>
+                                </div>
+                                <p class="nr-stage__help">{stage.help}</p>
+
+                                <template lwc:if={stage.comingSoon}>
+                                    <div class="nr-soon">
+                                        <span class="nr-soon__pill">Coming soon</span>
+                                        Needs the Tooling API, which arrives in the next build.
+                                    </div>
+                                </template>
+
+                                <template lwc:if={stage.notice}>
+                                    <div class="nr-soon">
+                                        {stage.notice}
+                                        <template lwc:if={stage.noticeUrl}>
+                                            <a class="nr-notice__link" href={stage.noticeUrl} target="_blank" rel="noopener">{stage.noticeLink}</a>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <template lwc:if={stage.isEmpty}>
+                                    <p class="nr-none">Nothing runs here.</p>
+                                </template>
+
+                                <template for:each={stage.items} for:item="item">
+                                    <article key={item.key} class={item.cssClass}>
+                                        <button
+                                            class="nr-item__head"
+                                            type="button"
+                                            data-key={item.key}
+                                            aria-expanded={item.ariaExpanded}
+                                            onclick={toggleItem}
+                                        >
+                                            <span class="nr-kind">{item.kind}</span>
+                                            <span class="nr-item__name">{item.name}</span>
+                                            <span class={item.statusClass}>
+                                                <span class="nr-dot"></span>{item.statusLabel}
+                                            </span>
+                                            <template for:each={item.badges} for:item="badge">
+                                                <span key={badge.key} class="nr-event">{badge.label}</span>
+                                            </template>
+                                            <template lwc:if={item.locked}>
+                                                <span class="nr-managed" title={item.managedTitle}>
+                                                    <lightning-icon icon-name="utility:lock" size="xx-small" class="nr-icon-rose"></lightning-icon>
+                                                    Managed code
+                                                </span>
+                                            </template>
+                                            <span class="nr-chevron">
+                                                <lightning-icon icon-name="utility:chevrondown" size="xx-small" class="nr-icon-muted"></lightning-icon>
+                                            </span>
+                                        </button>
+                                        <template lwc:if={item.expanded}>
+                                            <template lwc:if={item.hasSummary}>
+                                                <div class="nr-sum">
+                                                    <template lwc:if={item.aiText}>
+                                                        <div class="nr-ai nr-ai_card">
+                                                            <p class="nr-ai__tag"><lightning-icon icon-name="utility:einstein" size="xx-small" class="nr-ai__icon"></lightning-icon>Explained by Einstein AI</p>
+                                                            <p>{item.aiText}</p>
+                                                        </div>
+                                                    </template>
+                                                    <p class="nr-sum__label">In short</p>
+                                                    <p class="nr-sum__headline">{item.headline}</p>
+                                                    <template lwc:if={item.hasExample}>
+                                                        <div class="nr-example">
+                                                            <p class="nr-example__label">
+                                                                <lightning-icon icon-name="utility:play" size="xx-small" class="nr-icon-tone"></lightning-icon>
+                                                                {item.exampleLabel}
+                                                            </p>
+                                                            <template for:each={item.examples} for:item="ex">
+                                                                <div key={ex.key} class="nr-example__case">
+                                                                    <template lwc:if={ex.title}>
+                                                                        <p class="nr-example__title">{ex.title}</p>
+                                                                    </template>
+                                                                    <p class="nr-example__scenario">{ex.scenario}</p>
+                                                                    <p class="nr-example__lead">{ex.lead}</p>
+                                                                    <ol class="nr-example__steps">
+                                                                        <template for:each={ex.steps} for:item="s">
+                                                                            <li key={s.key}>{s.text}</li>
+                                                                        </template>
+                                                                    </ol>
+                                                                    <template lwc:if={ex.hasOtherCases}>
+                                                                        <ul class="nr-example__others">
+                                                                            <template for:each={ex.otherCases} for:item="o">
+                                                                                <li key={o.key}>{o.text}</li>
+                                                                            </template>
+                                                                        </ul>
+                                                                    </template>
+                                                                    <template lwc:if={ex.alsoRunsOn}>
+                                                                        <p class="nr-example__note">{ex.alsoRunsOn}</p>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                            <template lwc:if={item.exampleCaveat}>
+                                                                <p class="nr-example__note">{item.exampleCaveat}</p>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                    <template lwc:if={item.hasSettings}>
+                                                        <div class="nr-rules">
+                                                            <p class="nr-rules__label">
+                                                                <lightning-icon icon-name="utility:settings" size="xx-small" class="nr-icon-amber"></lightning-icon>
+                                                                Rules admins set up
+                                                            </p>
+                                                            <template for:each={item.settings} for:item="st">
+                                                                <div key={st.key} class="nr-rules__type">
+                                                                    <p class="nr-rules__heading">{st.heading}</p>
+                                                                    <template for:each={st.rules} for:item="r">
+                                                                        <div key={r.key} class={r.cssClass}>
+                                                                            <p class="nr-rule__title">
+                                                                                {r.title}
+                                                                                <template lwc:if={r.disabled}>
+                                                                                    <span class="nr-rule__off">Turned off</span>
+                                                                                </template>
+                                                                            </p>
+                                                                            <p class="nr-rule__text">{r.text}</p>
+                                                                            <template lwc:if={r.example}>
+                                                                                <p class="nr-rule__example">{r.example}</p>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+                                                                    <template lwc:if={st.note}>
+                                                                        <p class="nr-example__note">{st.note}</p>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                    <template lwc:if={item.blocks.length}>
+                                                        <ul class="nr-sum__points">
+                                                            <template for:each={item.blocks} for:item="b">
+                                                                <li key={b.key} class="nr-point nr-point_block">{b.text}</li>
+                                                            </template>
+                                                        </ul>
+                                                    </template>
+                                                    <template lwc:if={item.notes.length}>
+                                                        <div class="nr-notes">
+                                                            <p class="nr-notes__label">From the developer's comments</p>
+                                                            <template for:each={item.notes} for:item="n">
+                                                                <p key={n.key} class="nr-notes__text">{n.text}</p>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                    <template lwc:if={item.points.length}>
+                                                        <p class="nr-sum__label nr-sum__label_sub">At a glance</p>
+                                                        <ul class="nr-sum__points">
+                                                            <template for:each={item.points} for:item="p">
+                                                                <li key={p.key} class={p.cssClass}>{p.text}</li>
+                                                            </template>
+                                                        </ul>
+                                                    </template>
+                                                    <button
+                                                        class="nr-details-btn"
+                                                        type="button"
+                                                        data-key={item.key}
+                                                        aria-expanded={item.detailsExpanded}
+                                                        onclick={toggleDetails}
+                                                    >
+                                                        <lightning-icon icon-name={item.detailsIcon} size="xx-small" class="nr-icon-indigo"></lightning-icon>
+                                                        {item.detailsLabel}
+                                                        <span class="nr-details-btn__meta">{item.detailsMeta}</span>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                            <template lwc:if={item.showLines}>
+                                            <ul class="nr-lines">
+                                                <template for:each={item.lines} for:item="ln">
+                                                    <li key={ln.key} class={ln.cssClass}>
+                                                        <template lwc:if={ln.tag}>
+                                                            <span class={ln.tagClass}>{ln.tag}</span>
+                                                        </template>
+                                                        <span class="nr-line__text">{ln.text}</span>
+                                                        <template lwc:if={ln.lineRef}>
+                                                            <span class="nr-ref">{ln.lineRef}</span>
+                                                        </template>
+                                                    </li>
+                                                </template>
+                                            </ul>
+                                            </template>
+                                        </template>
+                                    </article>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ol>
+
+                <c-org-narrator-field
+                    object-api-name={selected}
+                    object-label={objectLabel}
+                    flows={objectFlows}
+                    initial-field={initialField}
+                ></c-org-narrator-field>
+
+                <template lwc:if={hasWarnings}>
+                    <section class="nr-watch">
+                        <div class="nr-watch__head">
+                            <lightning-icon icon-name="utility:warning" size="x-small" class="nr-icon-amber"></lightning-icon>
+                            <h3 class="nr-watch__title">Watch out</h3>
+                            <span class="nr-count nr-count_amber">{warnings.length}</span>
+                        </div>
+                        <ul class="nr-watch__list">
+                            <template for:each={warnings} for:item="w">
+                                <li key={w.key} class="nr-watch__item">{w.text}</li>
+                            </template>
+                        </ul>
+                    </section>
+                </template>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,4 @@
+node_modules/
+engine/
+scripts/
+**/jsconfig.json

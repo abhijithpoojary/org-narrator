@@ -1,0 +1,28 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    },
+    {
+      "path": "einstein",
+      "default": false
+    },
+    {
+      "path": "org-setup",
+      "default": false
+    },
+    {
+      "path": "samples",
+      "default": false
+    },
+    {
+      "path": "demo-org",
+      "default": false
+    }
+  ],
+  "name": "org-narrator",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "62.0"
+}

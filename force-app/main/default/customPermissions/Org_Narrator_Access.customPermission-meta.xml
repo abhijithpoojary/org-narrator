@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows the user to run Org Narrator. Users also need View Setup and Configuration.</description>
+    <isLicensed>false</isLicensed>
+    <label>Org Narrator Access</label>
+</CustomPermission>

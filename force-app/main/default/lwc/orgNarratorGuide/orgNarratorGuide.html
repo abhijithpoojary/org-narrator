@@ -1,0 +1,408 @@
+<template>
+    <div class="nr-g">
+        <!-- ===== Toolbar ===== -->
+        <div class="nr-g-bar">
+            <p class="nr-g-lead">
+                Every automation in the org, connected into business processes: what happens, in order, when people
+                work with records. Written for an admin who is new to the org.
+            </p>
+            <div class="nr-g-actions">
+                <template lwc:if={hasGuide}>
+                    <button class="nr-btn" type="button" onclick={downloadWord} title="Download the guide as a Word document">
+                        <lightning-icon icon-name="utility:download" size="xx-small" class="nr-g-btn-icon"></lightning-icon>
+                        Word
+                    </button>
+                    <button class="nr-btn" type="button" onclick={downloadMarkdown} title="Download the guide as a Markdown file">
+                        <lightning-icon icon-name="utility:download" size="xx-small" class="nr-g-btn-icon"></lightning-icon>
+                        Markdown
+                    </button>
+                </template>
+                <button class="nr-btn nr-btn_primary" type="button" onclick={handleBuild} disabled={building}>{buildLabel}</button>
+            </div>
+        </div>
+
+        <template lwc:if={error}>
+            <div class="nr-g-alert" role="alert">{error}</div>
+        </template>
+
+        <!-- ===== Intro ===== -->
+        <template lwc:if={showIntro}>
+            <section class="nr-g-intro">
+                <h2 class="nr-g-h2">What the guide covers</h2>
+                <ul class="nr-g-bullets">
+                    <li>Apex triggers and the classes they call, scheduled Apex and background jobs</li>
+                    <li>Record-triggered, scheduled, platform event, autolaunched and screen flows, and Process Builder</li>
+                    <li>Validation rules, workflow rules and approval processes</li>
+                    <li>How they connect: one automation creates or changes records, or starts a flow or job, that starts another</li>
+                </ul>
+                <p class="nr-g-muted">
+                    It reads one object at a time, as you: you see only what Setup shows you. Large orgs can take a few
+                    minutes; you can stop at any time and keep what's done.
+                </p>
+            </section>
+        </template>
+
+        <!-- ===== Building ===== -->
+        <template lwc:if={building}>
+            <section class="nr-g-progress" aria-live="polite">
+                <div class="nr-g-progress__head">
+                    <span class="nr-g-spinner" aria-hidden="true"></span>
+                    <p class="nr-g-progress__title">{progressText}</p>
+                    <button class="nr-btn" type="button" onclick={handleStop}>Stop and keep what's done</button>
+                </div>
+                <div class="nr-g-bar__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPct}>
+                    <div class="nr-g-bar__fill" style={progressStyle}></div>
+                </div>
+                <p class="nr-g-muted">{progressCount} <span class="nr-g-detail">{progressDetail}</span></p>
+            </section>
+        </template>
+
+
+        <!-- ===== Mode switch ===== -->
+        <template lwc:if={hasGuide}>
+            <div class="nr-g-modes" role="tablist" aria-label="Guide for">
+                <button class={businessTabClass} type="button" role="tab" data-mode="business" onclick={handleMode}>For business users</button>
+                <button class={technicalTabClass} type="button" role="tab" data-mode="technical" onclick={handleMode}>Technical</button>
+            </div>
+            <p class="nr-g-muted">{generatedText}</p>
+        </template>
+
+        <!-- ===== Business guide ===== -->
+        <template lwc:if={showBusiness}>
+            <section class="nr-g-section">
+                <div class="nr-g-section__head">
+                    <h2 class="nr-g-h2">What this org does</h2>
+                    <span class="nr-g-spacer"></span>
+                    <button class="nr-btn" type="button" onclick={startEditAreas} disabled={polishing}>Edit business areas</button>
+                    <template lwc:if={hasPolish}>
+                        <button class="nr-btn" type="button" onclick={clearPolish}>Remove Einstein text</button>
+                    </template>
+                    <template lwc:if={einsteinAvailable}>
+                        <button class="nr-btn nr-btn_ai" type="button" onclick={askPolish} disabled={polishDisabled}>
+                            <lightning-icon icon-name="utility:einstein" size="xx-small" class="nr-g-btn-icon"></lightning-icon>
+                            Polish with Einstein
+                        </button>
+                    </template>
+                </div>
+                <template for:each={businessIntro} for:item="o">
+                    <p key={o.key} class="nr-g-p">{o.text}</p>
+                </template>
+
+                <template lwc:if={confirmPolish}>
+                    <div class="nr-g-confirm" role="alertdialog" aria-label="Polish with Einstein">
+                        <p class="nr-g-p"><b>Polish with Einstein?</b></p>
+                        <p class="nr-g-p">
+                            Einstein, Salesforce's own AI, rewrites each journey as a short paragraph. It runs inside Salesforce.
+                            Only the text of this guide is sent (labels, values and messages), never code or records.
+                            Einstein can make mistakes: the facts it used stay under each paragraph.
+                        </p>
+                        <div class="nr-g-actions">
+                            <button class="nr-btn nr-btn_ai" type="button" onclick={runPolish}>Polish the guide</button>
+                            <button class="nr-btn" type="button" onclick={cancelPolish}>Cancel</button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={polishing}>
+                    <p class="nr-g-polishing"><span class="nr-g-spinner" aria-hidden="true"></span>{polishText}</p>
+                </template>
+                <template lwc:if={showPolishNote}>
+                    <p class="nr-g-muted">{polishText}</p>
+                </template>
+
+                <template lwc:if={editingAreas}>
+                    <div class="nr-g-areas-edit">
+                        <p class="nr-g-p">
+                            Type a business area for each object. Objects with the same area are grouped together; clear a box to go back
+                            to the automatic area. Saved in the org for every admin. Areas now: {areaNamesText}.
+                        </p>
+                        <ul class="nr-g-area-rows">
+                            <template for:each={areaRows} for:item="r">
+                                <li key={r.key} class="nr-g-area-row">
+                                    <span class="nr-g-area-row__label">{r.label} <span class="nr-g-muted">({r.apiName})</span></span>
+                                    <input class="nr-g-area-input" type="text" maxlength="80" value={r.value} data-api={r.apiName}
+                                        aria-label={r.label} oninput={handleAreaInput} />
+                                </li>
+                            </template>
+                        </ul>
+                        <div class="nr-g-actions">
+                            <button class="nr-btn nr-btn_primary" type="button" onclick={saveAreas} disabled={savingAreas}>Save areas</button>
+                            <button class="nr-btn" type="button" onclick={cancelEditAreas}>Cancel</button>
+                        </div>
+                    </div>
+                </template>
+
+                <nav class="nr-g-toc" aria-label="Contents">
+                    <template for:each={toc} for:item="t">
+                        <button key={t.key} class="nr-g-toc__item" type="button" data-anchor={t.id} onclick={goToJourney}>
+                            <span>{t.label}</span><span class="nr-g-muted">{t.count}</span>
+                        </button>
+                    </template>
+                </nav>
+            </section>
+
+            <template for:each={areas} for:item="a">
+                <section key={a.key} class="nr-g-area" data-anchor={a.id}>
+                    <button class="nr-g-area__head" type="button" data-id={a.id} onclick={toggleArea} aria-expanded={a.open}>
+                        <lightning-icon icon-name={a.toggleIcon} size="xx-small" class="nr-g-chevron"></lightning-icon>
+                        <span class="nr-g-area__title">{a.title}</span>
+                        <span class="nr-g-process__summary">{a.summary}</span>
+                    </button>
+                    <template lwc:if={a.open}>
+                        <template for:each={a.journeys} for:item="j">
+                            <article key={j.key} class="nr-g-journey" data-anchor={j.anchor}>
+                                <h3 class="nr-g-journey__title">{j.title}</h3>
+                                <template lwc:if={j.summary}><p class="nr-g-muted">{j.summary}</p></template>
+                                <template lwc:if={j.polished}>
+                                    <div class="nr-g-ai">
+                                        <p class="nr-g-ai__tag"><lightning-icon icon-name="utility:einstein" size="xx-small" class="nr-g-ai__icon"></lightning-icon>Explained by Einstein AI</p>
+                                        <p class="nr-g-ai__text">{j.polished}</p>
+                                    </div>
+                                    <p class="nr-g-ai__note">Written from the facts below. Check it before you share it.</p>
+                                </template>
+                                <template lwc:if={j.youDo}><p class="nr-g-p"><b>What you do:</b> {j.youDo}</p></template>
+                                <template lwc:if={j.hasDoes}>
+                                    <p class="nr-g-lbl">What Salesforce does for you</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.does} for:item="d"><li key={d.key}>{d.text}</li></template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.packaged}><p class="nr-g-muted">An installed package also runs its own steps here.</p></template>
+                                <template lwc:if={j.example}>
+                                    <div class="nr-g-example">
+                                        <p class="nr-g-p"><b>For example:</b> {j.example.scenario}</p>
+                                        <ul class="nr-g-bullets">
+                                            <template for:each={j.example.steps} for:item="s"><li key={s.key}>{s.text}</li></template>
+                                        </ul>
+                                    </div>
+                                </template>
+                                <template lwc:if={j.hasStops}>
+                                    <p class="nr-g-lbl">What can stop you</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.stops} for:item="s">
+                                            <li key={s.key}>{s.text}<template lwc:if={s.message}> You'll see: <q class="nr-g-msg">{s.message}</q></template></li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.hasNotifies}>
+                                    <p class="nr-g-lbl">Who is told, and follow-ups</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.notifies} for:item="n"><li key={n.key}>{n.text}</li></template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.hasApprovals}>
+                                    <p class="nr-g-lbl">Approvals</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.approvals} for:item="ap">
+                                            <li key={ap.key}>{ap.text} <button class="nr-g-link" type="button" data-anchor={ap.anchor} onclick={goToJourney}>{ap.title}</button></li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.hasConnects}>
+                                    <p class="nr-g-lbl">Good to know</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.connects} for:item="c"><li key={c.key}>{c.text}</li></template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.hasNext}>
+                                    <p class="nr-g-lbl">What it leads to</p>
+                                    <ul class="nr-g-bullets">
+                                        <template for:each={j.next} for:item="n">
+                                            <li key={n.key}>{n.text}<template lwc:if={n.hasLink}> <button class="nr-g-link" type="button" data-anchor={n.anchor} onclick={goToJourney}>{n.title}</button></template></li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:if={j.hasFrom}>
+                                    <p class="nr-g-p"><b>Also happens after:</b>
+                                        <template for:each={j.from} for:item="f">
+                                            <button key={f.key} class="nr-g-link nr-g-from" type="button" data-anchor={f.anchor} onclick={goToJourney}>{f.title}</button>
+                                        </template>
+                                    </p>
+                                </template>
+                            </article>
+                        </template>
+                    </template>
+                </section>
+            </template>
+
+            <template lwc:if={hasBusinessScreens}>
+                <section class="nr-g-section">
+                    <h2 class="nr-g-h2">Guided screens</h2>
+                    <p class="nr-g-muted">Step-by-step screens people can run from buttons, pages or apps.</p>
+                    <ul class="nr-g-bullets">
+                        <template for:each={businessScreens} for:item="s"><li key={s.key}><b>{s.name}</b>: {s.text}</li></template>
+                    </ul>
+                </section>
+            </template>
+        </template>
+
+        <!-- ===== Technical guide ===== -->
+        <template lwc:if={showTechnical}>
+
+            <section class="nr-g-section">
+                <h2 class="nr-g-h2">Overview</h2>
+                <template for:each={overview} for:item="o">
+                    <p key={o.key} class="nr-g-p">{o.text}</p>
+                </template>
+                <div class="nr-g-counts">
+                    <template for:each={counts} for:item="c">
+                        <span key={c.key} class={c.cssClass}><b>{c.n}</b> {c.label}</span>
+                    </template>
+                </div>
+            </section>
+
+            <template lwc:if={hasChains}>
+                <section class="nr-g-section">
+                    <h2 class="nr-g-h2">How processes connect</h2>
+                    <ul class="nr-g-chains">
+                        <template for:each={chains} for:item="c">
+                            <li key={c.key} class="nr-g-chain">
+                                <template for:each={c.steps} for:item="s">
+                                    <span key={s.key} class="nr-g-chain__step">
+                                        <template lwc:if={s.arrow}><span class="nr-g-arrow" aria-hidden="true">→</span></template>
+                                        <button class="nr-g-link" type="button" data-anchor={s.anchor} onclick={goTo}>{s.title}</button>
+                                    </span>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+
+            <section class="nr-g-section">
+                <div class="nr-g-section__head">
+                    <h2 class="nr-g-h2">Business processes</h2>
+                    <span class="nr-g-muted">{processCountText}</span>
+                    <span class="nr-g-spacer"></span>
+                    <button class="nr-g-link" type="button" onclick={expandAll}>Expand all</button>
+                    <button class="nr-g-link" type="button" onclick={collapseAll}>Collapse all</button>
+                </div>
+                <input
+                    class="nr-g-search"
+                    type="search"
+                    placeholder="Find a process, an automation or an object"
+                    aria-label="Find in the guide"
+                    value={filter}
+                    oninput={handleFilter}
+                />
+                <template for:each={processes} for:item="p">
+                    <article key={p.key} class={p.cssClass} data-anchor={p.anchor}>
+                        <button class="nr-g-process__head" type="button" data-id={p.id} onclick={toggleProcess} aria-expanded={p.open}>
+                            <lightning-icon icon-name={p.toggleIcon} size="xx-small" class="nr-g-chevron"></lightning-icon>
+                            <span class="nr-g-process__title">{p.title}</span>
+                            <span class="nr-g-process__summary">{p.summary}</span>
+                        </button>
+                        <template lwc:if={p.open}>
+                            <div class="nr-g-process__body">
+                                <template lwc:if={p.hasFrom}>
+                                    <div class="nr-g-links is-from">
+                                        <p class="nr-g-links__title">Started by</p>
+                                        <ul>
+                                            <template for:each={p.from} for:item="f">
+                                                <li key={f.key}>
+                                                    <button class="nr-g-link" type="button" data-anchor={f.anchor} onclick={goTo}>{f.title}</button>
+                                                    <span class="nr-g-muted">: {f.text}</span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+
+                                <template for:each={p.stages} for:item="s">
+                                    <div key={s.key} class="nr-g-stage">
+                                        <p class="nr-g-stage__title">{s.title}</p>
+                                        <ul class="nr-g-items">
+                                            <template for:each={s.items} for:item="it">
+                                                <li key={it.key} class={it.cssClass}>
+                                                    <div class="nr-g-item__head">
+                                                        <span class={it.tagClass}>{it.kindLabel}</span>
+                                                        <span class="nr-g-item__name">{it.label}</span>
+                                                        <template lwc:if={it.status}><span class="nr-g-status">{it.status}</span></template>
+                                                    </div>
+                                                    <p class="nr-g-item__purpose">{it.purpose}</p>
+                                                    <template lwc:if={it.entry}><p class="nr-g-item__entry">{it.entry}</p></template>
+                                                    <template lwc:if={it.hasPoints}>
+                                                        <ul class="nr-g-points">
+                                                            <template for:each={it.points} for:item="pt">
+                                                                <li key={pt.key}>{pt.text}</li>
+                                                            </template>
+                                                        </ul>
+                                                    </template>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+
+                                <template lwc:if={p.note}><p class="nr-g-note">{p.note}</p></template>
+
+                                <template lwc:if={p.hasNext}>
+                                    <div class="nr-g-links is-next">
+                                        <p class="nr-g-links__title">What it starts next</p>
+                                        <ul>
+                                            <template for:each={p.next} for:item="n">
+                                                <li key={n.key}>
+                                                    <span>{n.text}</span>
+                                                    <template lwc:if={n.hasLink}>
+                                                        <span class="nr-g-arrow" aria-hidden="true">→</span>
+                                                        <button class="nr-g-link" type="button" data-anchor={n.anchor} onclick={goTo}>{n.title}</button>
+                                                    </template>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </article>
+                </template>
+            </section>
+
+            <template lwc:if={hasBuildingBlocks}>
+                <section class="nr-g-section">
+                    <h2 class="nr-g-h2">Building blocks</h2>
+                    <p class="nr-g-muted">Flows and Apex that run only when something else starts them.</p>
+                    <ul class="nr-g-items">
+                        <template for:each={buildingBlocks} for:item="it">
+                            <li key={it.key} class={it.cssClass} data-anchor={it.anchor}>
+                                <div class="nr-g-item__head">
+                                    <span class={it.tagClass}>{it.kindLabel}</span>
+                                    <span class="nr-g-item__name">{it.label}</span>
+                                </div>
+                                <p class="nr-g-item__purpose">{it.purpose}</p>
+                                <p class="nr-g-item__entry">{it.usedBy}</p>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+
+            <template lwc:if={hasScreens}>
+                <section class="nr-g-section">
+                    <h2 class="nr-g-h2">Screens people use</h2>
+                    <ul class="nr-g-items">
+                        <template for:each={screens} for:item="it">
+                            <li key={it.key} class={it.cssClass}>
+                                <div class="nr-g-item__head">
+                                    <span class={it.tagClass}>{it.kindLabel}</span>
+                                    <span class="nr-g-item__name">{it.label}</span>
+                                </div>
+                                <p class="nr-g-item__purpose">{it.purpose}</p>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+
+            <template lwc:if={hasNotes}>
+                <section class="nr-g-section">
+                    <h2 class="nr-g-h2">What this guide could not read</h2>
+                    <ul class="nr-g-bullets">
+                        <template for:each={notes} for:item="n">
+                            <li key={n.key}>{n.text}</li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+        </template>
+    </div>
+</template>

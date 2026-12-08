@@ -1,0 +1,235 @@
+<template>
+    <section class="nr-f">
+        <div class="nr-f-head">
+            <lightning-icon icon-name="utility:search" size="x-small" class="nr-f-icon-tone"></lightning-icon>
+            <h3 class="nr-f-title">Field story</h3>
+            <p class="nr-f-sub">Pick a field to see what uses it and whether it can be deleted.</p>
+        </div>
+
+        <div class="nr-f-search">
+            <div class="nr-f-box">
+                <input
+                    class="nr-f-input"
+                    type="text"
+                    role="combobox"
+                    aria-label="Search fields"
+                    aria-autocomplete="list"
+                    aria-expanded={dropdownOpenText}
+                    placeholder={placeholder}
+                    autocomplete="off"
+                    spellcheck="false"
+                    value={searchTerm}
+                    disabled={fieldsLoading}
+                    onfocus={handleFocus}
+                    onblur={handleBlur}
+                    oninput={handleInput}
+                    onkeydown={handleKeydown}
+                />
+                <button
+                    class={customToggleClass}
+                    type="button"
+                    title="Show only custom fields (API names ending in __c)"
+                    aria-pressed={customOnlyPressed}
+                    onmousedown={keepFocus}
+                    onclick={toggleCustomOnly}
+                >
+                    <span class="nr-f-toggle__dot"></span>Custom only
+                </button>
+                <span class="nr-f-count">{countLabel}</span>
+            </div>
+            <template lwc:if={dropdownOpen}>
+                <ul class="nr-f-list" role="listbox" aria-label="Matching fields" onmousedown={keepFocus}>
+                    <template for:each={matches} for:item="m">
+                        <li
+                            key={m.key}
+                            role="option"
+                            aria-selected={m.isActive}
+                            class={m.cssClass}
+                            data-value={m.value}
+                            onmousedown={handleOptionPick}
+                        >
+                            <span class="nr-f-opt__label">{m.label}</span>
+                            <span class="nr-f-opt__meta">{m.meta}</span>
+                        </li>
+                    </template>
+                    <template lwc:if={pickerNote}>
+                        <li class="nr-f-opt__note">{pickerNote}</li>
+                    </template>
+                </ul>
+            </template>
+        </div>
+
+        <template lwc:if={fieldsError}>
+            <p class="nr-f-error">{fieldsError}</p>
+        </template>
+        <template lwc:if={error}>
+            <p class="nr-f-error">{error}</p>
+        </template>
+
+        <template lwc:if={scanning}>
+            <div class="nr-f-progress" aria-busy="true">
+                <span class="nr-f-spinner"></span>
+                <span>{progress}</span>
+                <template lwc:if={reportProgress}>
+                    <span class="nr-f-progress__more">· {reportProgress}</span>
+                </template>
+            </div>
+            <template lwc:if={slowText}>
+                <p class={slowCls} role="status">{slowText}</p>
+            </template>
+        </template>
+
+        <template lwc:if={view}>
+            <div class="nr-f-card">
+                <div class="nr-f-field">
+                    <p class="nr-f-field__name">{view.label} <span class="nr-f-api">{view.apiName}</span></p>
+                    <div class="nr-f-chips">
+                        <template for:each={view.chips} for:item="c">
+                            <span key={c.key} class="nr-f-chip">{c.text}</span>
+                        </template>
+                    </div>
+                    <template lwc:if={view.helpText}>
+                        <p class="nr-f-help">{view.helpText}</p>
+                    </template>
+                    <template lwc:if={view.formula}>
+                        <p class="nr-f-formula"><span class="nr-f-label">Formula</span> {view.formula}</p>
+                    </template>
+                </div>
+
+                <div class={view.verdictCls}>
+                    <p class="nr-f-verdict__title">
+                        <lightning-icon icon-name={view.verdictIcon} size="x-small" class="nr-f-icon-verdict"></lightning-icon>
+                        {view.verdictTitle}
+                    </p>
+                    <p class="nr-f-verdict__headline">{view.headline}</p>
+                    <template lwc:if={view.hasReasons}>
+                        <ul class="nr-f-verdict__reasons">
+                            <template for:each={view.reasons} for:item="r">
+                                <li key={r.key}>{r.text}</li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:if={view.data}>
+                        <p class="nr-f-verdict__data">{view.data}</p>
+                    </template>
+                    <p class="nr-f-verdict__advice">{view.advice}</p>
+                    <template lwc:if={view.hasUnchecked}>
+                        <p class="nr-f-label nr-f-label_gap">Not checked yet</p>
+                        <ul class="nr-f-unchecked">
+                            <template for:each={view.unchecked} for:item="u">
+                                <li key={u.key}>{u.text}</li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+
+                <div class={view.connCls}>
+                    <p class="nr-f-conn__text">{view.connText}</p>
+                    <template lwc:if={view.connDetail}>
+                        <p class="nr-f-conn__detail">{view.connDetail}</p>
+                    </template>
+                    <template lwc:if={view.showConnect}>
+                        <div class="nr-f-conn__actions">
+                            <a class="nr-f-connect" href={view.connectUrl} target="_blank" rel="noopener">Connect (opens your settings)</a>
+                            <button class="nr-f-btn" type="button" onclick={recheck}>I've connected, check again</button>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="nr-f-used">
+                    <div class="nr-f-used__head">
+                        <p class="nr-f-label">Where it's used</p>
+                        <button class="nr-f-btn" type="button" title="Read the Apex code and the reports again" onclick={rescan}>Rescan</button>
+                    </div>
+                    <p class="nr-f-used__summary">{view.usedSummary}</p>
+
+                    <template for:each={view.apex} for:item="a">
+                        <article key={a.key} class="nr-f-use">
+                            <div class="nr-f-use__head">
+                                <span class={a.kindCls}>{a.kindLabel}</span>
+                                <span class="nr-f-use__name">{a.name}</span>
+                                <span class={a.badgeCls} title={a.badgeTitle}>{a.badge}</span>
+                            </div>
+                            <template lwc:if={a.does}>
+                                <p class="nr-f-use__does">{a.does}</p>
+                            </template>
+                            <ul class="nr-f-lines">
+                                <template for:each={a.lines} for:item="l">
+                                    <li key={l.key}><span class="nr-f-ref">{l.ref}</span><code>{l.text}</code><template lwc:if={l.inString}><span class="nr-f-intext" title="Only inside text">in text</span></template></li>
+                                </template>
+                            </ul>
+                            <template lwc:if={a.more}>
+                                <p class="nr-f-more">{a.more}</p>
+                            </template>
+                        </article>
+                    </template>
+
+                    <p class="nr-f-label nr-f-label_gap">Used in reports</p>
+                    <p class="nr-f-used__summary">{view.reportsSummary}</p>
+                    <template for:each={view.reportCards} for:item="r">
+                        <article key={r.key} class="nr-f-use">
+                            <div class="nr-f-use__head">
+                                <span class="nr-f-kind is-report">Report</span>
+                                <a class="nr-f-use__name nr-f-report-link" href={r.url} target="_blank" rel="noopener" title="Open the report in a new tab">{r.name}</a>
+                                <span class={r.badgeCls} title={r.badgeTitle}>{r.badge}</span>
+                            </div>
+                            <p class="nr-f-report-api">API name <code>{r.developerName}</code></p>
+                            <p class="nr-f-report-meta">{r.meta}</p>
+                            <ul class="nr-f-report-places">
+                                <template for:each={r.places} for:item="p">
+                                    <li key={p.key}>{p.text} <code class="nr-f-report-token">{p.token}</code></li>
+                                </template>
+                            </ul>
+                        </article>
+                    </template>
+                    <template lwc:if={view.hasReportsNotes}>
+                        <ul class="nr-f-report-notes">
+                            <template for:each={view.reportsNotes} for:item="n">
+                                <li key={n.key}>{n.text}</li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <template lwc:if={view.hasFormulas}>
+                        <p class="nr-f-label nr-f-label_gap">Formula fields on this object</p>
+                        <ul class="nr-f-simple">
+                            <template for:each={view.formulas} for:item="f">
+                                <li key={f.key}>{f.label} <span class="nr-f-api">{f.apiName}</span></li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <template lwc:if={view.hasDepGroups}>
+                        <p class="nr-f-label nr-f-label_gap">Salesforce's "Where is this used?" list</p>
+                        <ul class="nr-f-deps">
+                            <template for:each={view.depGroups} for:item="g">
+                                <li key={g.key} class={g.cls}><span class="nr-f-dep__title">{g.title}</span> {g.names}</li>
+                            </template>
+                        </ul>
+                        <template lwc:if={view.depsTruncated}>
+                            <p class="nr-f-muted">Only the first 10,000 rows were read.</p>
+                        </template>
+                    </template>
+                    <template lwc:if={view.toolingConnected}>
+                        <p class="nr-f-muted">Flows, validation rules and other metadata above come from Salesforce's dependency data.</p>
+                    </template>
+                    <template lwc:else>
+                    <p class="nr-f-label nr-f-label_gap">Flows</p>
+                    <template lwc:if={view.hasFlows}>
+                        <ul class="nr-f-simple">
+                            <template for:each={view.flows} for:item="f">
+                                <li key={f.key}>{f.label} <span class="nr-f-muted">· {f.status} · contents not read yet</span></li>
+                            </template>
+                        </ul>
+                    </template>
+                    <p class="nr-f-muted">Reading what's inside flows needs the Tooling API connection.</p>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <template lwc:if={showEmpty}>
+            <p class="nr-f-muted">Tip: try a custom field (Custom only) to see the delete check in action.</p>
+        </template>
+    </section>
+</template>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lets Org Narrator users authorize the per-user Tooling API connection (External Credential Org_Narrator_Tooling, principal PerUser). Created per org with docs/setup-tooling-connection.md; not part of the package.</description>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Org_Narrator_Tooling-PerUser</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Org Narrator Tooling Access</label>
+</PermissionSet>

@@ -1,0 +1,159 @@
+<template>
+    <div class={rootClass}>
+        <header class="nr-u-header">
+            <div class="nr-u-brand">
+                <span class="nr-u-logo" aria-hidden="true">
+                    <lightning-icon icon-name="utility:filter" size="small" class="nr-u-logo__icon"></lightning-icon>
+                </span>
+                <div>
+                    <h1 class="nr-u-title">Unused Fields</h1>
+                    <p class="nr-u-subtitle">Custom fields that look unused, judged by their data, who can see them and what refers to them.</p>
+                </div>
+            </div>
+            <template lwc:if={hasResults}>
+                <button class="nr-btn" type="button" onclick={exportCsv} title="Download this list as a CSV file">
+                    <lightning-icon icon-name="utility:download" size="xx-small" class="nr-u-btn-icon"></lightning-icon>
+                    Export CSV
+                </button>
+            </template>
+        </header>
+
+        <div class="nr-u-body">
+            <template lwc:if={error}>
+                <div class="nr-u-alert" role="alert">{error}</div>
+            </template>
+
+            <template lwc:if={loading}>
+                <p class="nr-u-muted">Loading your last scan…</p>
+            </template>
+
+            <!-- ===== Running ===== -->
+            <template lwc:if={isRunning}>
+                <section class="nr-u-scan is-running" aria-live="polite">
+                    <div class="nr-u-scan__head">
+                        <span class="nr-u-spinner" aria-hidden="true"></span>
+                        <p class="nr-u-scan__title">Scanning in the background…</p>
+                        <button class="nr-btn nr-u-cancel" type="button" onclick={handleCancel}>Cancel</button>
+                    </div>
+                    <div class="nr-u-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPct}>
+                        <div class="nr-u-bar__fill" style={progressStyle}></div>
+                    </div>
+                    <p class="nr-u-muted">{progressText}</p>
+                    <template lwc:if={reportsStatus}><p class="nr-u-muted">{reportsStatus}</p></template>
+                    <p class="nr-u-muted">You can leave this page: the scan keeps running, and the results are here when you come back.</p>
+                </section>
+            </template>
+
+            <!-- ===== Start / last scan ===== -->
+            <template lwc:if={showStart}>
+                <section class="nr-u-scan">
+                    <template lwc:if={hasScan}>
+                        <p class="nr-u-scan__title">Last scan</p>
+                        <p class="nr-u-muted">{scanSummary}</p>
+                        <p class={referencesCls}>{referencesStatus}</p>
+                        <template lwc:if={reportsStatus}><p class={reportsCls}>{reportsStatus}</p></template>
+                        <template lwc:if={hasScanNotes}>
+                            <details class="nr-u-notes">
+                                <summary>Objects that couldn't be fully scanned</summary>
+                                <ul>
+                                    <template for:each={scanNotes} for:item="n">
+                                        <li key={n.key}>{n.text}</li>
+                                    </template>
+                                </ul>
+                            </details>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="nr-u-scan__title">Find fields nobody uses</p>
+                        <p class="nr-u-muted">The scan runs in the background, as you: it counts how many records have a value (overall and in the last 12 months), reads field history, checks who can see each field and what refers to it, and looks for words like "old" or "do not use" in labels and descriptions. Only the records and fields you can see are counted.</p>
+                    </template>
+                    <div class="nr-u-start">
+                        <label class="nr-u-scope">
+                            <span>Scan</span>
+                            <select class="nr-u-select" onchange={handleScope}>
+                                <option value="all" selected={scopeAllSelected}>All objects with custom fields</option>
+                                <option value="custom" selected={scopeCustomSelected}>Custom objects only</option>
+                            </select>
+                        </label>
+                        <button class="nr-btn nr-btn_primary" type="button" onclick={handleStart} disabled={starting}>{startLabel}</button>
+                    </div>
+                </section>
+            </template>
+
+            <!-- ===== Results ===== -->
+            <template lwc:if={hasResults}>
+                <div class="nr-u-tiles">
+                    <template for:each={tiles} for:item="t">
+                        <button key={t.key} class={t.cssClass} type="button" data-value={t.value} aria-pressed={t.pressed} onclick={handleVerdict}>
+                            <span class="nr-u-tile__n">{t.n}</span>
+                            <span class="nr-u-tile__label">{t.label}</span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="nr-u-filters">
+                    <select class="nr-u-select" onchange={handleObject} aria-label="Filter by object">
+                        <template for:each={objectOptions} for:item="o">
+                            <option key={o.key} value={o.value} selected={o.selected}>{o.label}</option>
+                        </template>
+                    </select>
+                    <input class="nr-u-search" type="search" placeholder="Search fields by label or API name" value={search} oninput={handleSearch} aria-label="Search fields" />
+                    <span class="nr-u-muted nr-u-count">{listSummary}</span>
+                </div>
+
+                <template lwc:if={hasFiltered}>
+                    <ul class="nr-u-list">
+                        <template for:each={rows} for:item="r">
+                            <li key={r.key} class={r.cardCls}>
+                                <div class="nr-u-card__head">
+                                    <span class={r.verdictCls}>{r.verdict}</span>
+                                    <span class="nr-u-score" title={r.scoreTitle}>{r.score}</span>
+                                    <span class="nr-u-field">{r.label}</span>
+                                    <code class="nr-u-api">{r.objectApi}.{r.api}</code>
+                                    <span class="nr-u-object">{r.objectLabel} · {r.type}</span>
+                                </div>
+                                <div class="nr-u-facts">
+                                    <template for:each={r.facts} for:item="f">
+                                        <span key={f.key} class={f.cssClass}>{f.text}</span>
+                                    </template>
+                                </div>
+                                <div class="nr-u-card__actions">
+                                    <button class="nr-u-link" type="button" data-id={r.id} onclick={toggleRow}>{r.toggleLabel}</button>
+                                    <template lwc:if={embedded}>
+                                        <button class="nr-u-link" type="button" data-id={r.id} onclick={openField} title="Show this field's full story">Open Field Story</button>
+                                    </template>
+                                    <template lwc:else>
+                                        <a class="nr-u-link" href={r.url} target="_blank" rel="noopener" title="Open this field's full story in a new tab">Open Field Story</a>
+                                    </template>
+                                </div>
+                                <template lwc:if={r.isOpen}>
+                                    <ul class="nr-u-reasons">
+                                        <template for:each={r.reasons} for:item="reason">
+                                            <li key={reason.key}>{reason.text}</li>
+                                        </template>
+                                    </ul>
+                                    <template lwc:if={r.description}>
+                                        <p class="nr-u-muted">Description: {r.description}</p>
+                                    </template>
+                                    <template lwc:if={r.dataNote}>
+                                        <p class="nr-u-muted">{r.dataNote}</p>
+                                    </template>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                    <template lwc:if={hasMore}>
+                        <button class="nr-btn nr-u-more" type="button" onclick={showMore}>{moreLabel}</button>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="nr-u-muted nr-u-empty">No fields match these filters.</p>
+                </template>
+            </template>
+
+            <template lwc:if={noResults}>
+                <p class="nr-u-muted nr-u-empty">The last scan found no unmanaged custom fields on the objects it checked.</p>
+            </template>
+        </div>
+    </div>
+</template>

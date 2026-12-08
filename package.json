@@ -1,0 +1,13 @@
+{
+  "name": "org-narrator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:engine": "node scripts/build-engine.mjs",
+    "test": "node --test engine/test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@apexdevtools/apex-parser": "^5.3.0",
+    "esbuild": "^0.28.2"
+  }
+}
