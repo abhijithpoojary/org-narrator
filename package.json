@@ -4,10 +4,14 @@
   "type": "module",
   "scripts": {
     "build:engine": "node scripts/build-engine.mjs",
-    "test": "node --test engine/test/*.test.mjs"
+    "test": "node --test engine/test/*.test.mjs",
+    "build:extension": "node scripts/build-extension.mjs"
   },
   "devDependencies": {
     "@apexdevtools/apex-parser": "^5.3.0",
-    "esbuild": "^0.28.2"
+    "@lwc/rollup-plugin": "^9.7.1",
+    "esbuild": "^0.28.2",
+    "lwc": "^9.7.1",
+    "rollup": "^4.70.2"
   }
 }

@@ -1,0 +1,521 @@
+/* Object story: reads like a chapter. The page is the paper, so the app frame disappears;
+   the story sits in a comfortable reading column; numbers sit in a quiet ledger. */
+
+.nr {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 0.9rem;
+}
+
+/* ---------- masthead ---------- */
+.nr-hero {
+    padding: 0.5rem 0 1.25rem;
+    border-bottom: 0;
+}
+.nr-logo {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.625rem;
+    background: var(--accent);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.nr-title {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+.nr-subtitle {
+    color: var(--ink-2);
+    font-family: var(--display);
+    font-style: normal;
+}
+
+/* views: section tabs on a hairline, like a book's divider tabs */
+.nr-views {
+    display: flex;
+    gap: 1.75rem;
+    margin-top: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: none;
+}
+.nr-view {
+    margin-bottom: -1px;
+    padding: 0.5rem 0.125rem 0.625rem;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--ink-3);
+    font-size: 0.875rem;
+}
+.nr-view:hover:not(.is-active) {
+    background: none;
+    color: var(--ink);
+}
+.nr-view.is-active {
+    border-bottom-color: var(--accent);
+    background: none;
+    color: var(--accent-ink);
+    box-shadow: none;
+}
+
+/* search: a calm field with a soft inner edge */
+.nr-search__box {
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.75rem;
+    background: var(--field);
+    box-shadow: inset 0 1px 2px rgba(31, 36, 48, 0.05);
+}
+.nr-search__box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.nr-search__input {
+    color: var(--ink);
+    font-size: 0.95rem;
+}
+.nr-search__input::placeholder {
+    color: var(--ink-3);
+}
+.nr-dropdown {
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.75rem;
+    background: var(--card);
+    box-shadow: 0 18px 40px -18px rgba(31, 36, 48, 0.35);
+}
+.nr-option.is-active {
+    background: var(--accent-tint);
+}
+.nr-chip,
+.nr-toggle {
+    border-color: var(--rule-strong);
+    background: var(--card);
+    color: var(--ink-2);
+}
+
+/* ---------- the reading column ---------- */
+.nr-content {
+    padding: 1.75rem 0 0;
+}
+.nr-eyebrow {
+    color: var(--ink-3);
+    font-family: var(--display);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.nr-object {
+    font-family: var(--display);
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+.nr-object__api {
+    border-color: var(--rule);
+    background: var(--card-2);
+    color: var(--ink-2);
+}
+.nr-summary__text {
+    color: var(--ink-2);
+    font-family: var(--display);
+    font-size: 1.05rem;
+}
+
+/* numbers: a ledger row, not four boxes */
+.nr-stats {
+    gap: 0;
+    margin: 1.5rem 0 2.25rem;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+}
+.nr-stat {
+    padding: 0.875rem 1.25rem;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+.nr-stat:last-child {
+    border-right: 0;
+}
+.nr-stat:hover {
+    transform: none;
+}
+.nr-stat::before {
+    display: none;
+}
+/* a short pigment mark on the ledger line, like a bookmark ribbon */
+.nr-stat::after {
+    top: 0;
+    left: 1.25rem;
+    right: auto;
+    width: 1.75rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+}
+.nr-stat__value {
+    color: var(--tone);
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+.nr-stat__label {
+    color: var(--ink-3);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+}
+
+/* ---------- timeline: margin numerals and a dotted thread ---------- */
+.nr-node {
+    border: 1.5px solid var(--tone);
+    background: var(--card);
+    color: var(--tone);
+    font-family: var(--display);
+    font-size: 1.05rem;
+    box-shadow: 0 0 0 5px var(--paper);
+}
+.nr-stage::before {
+    width: 0;
+    border-left: 2px dotted var(--tone-glow);
+    border-radius: 0;
+    background: none;
+}
+.nr-stage__title {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+.nr-stage__help {
+    color: var(--ink-3);
+}
+.nr-count {
+    border-color: var(--tone-glow);
+    background: var(--tone-soft);
+    color: var(--tone);
+}
+
+/* ---------- automation cards: raised paper ---------- */
+.nr-item {
+    margin-bottom: 1rem;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--tone);
+    border-radius: 0.75rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+}
+.nr-item:hover {
+    border-color: var(--rule-strong);
+    border-left-color: var(--tone);
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.06), 0 16px 36px -18px rgba(31, 36, 48, 0.24);
+    transform: none;
+}
+.nr-item__head {
+    border-bottom-color: var(--rule);
+    background: transparent;
+}
+.nr-kind {
+    color: var(--tone);
+    letter-spacing: 0.12em;
+}
+.nr-item__name {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* the one sentence that matters: set like book text */
+.nr-sum__label,
+.nr-example__label,
+.nr-notes__label,
+.nr-rules__label {
+    color: var(--ink-3);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+}
+.nr-sum__headline {
+    max-width: 44em;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.nr-sum__points,
+.nr-list {
+    color: var(--ink);
+}
+.nr-point {
+    line-height: 1.6;
+}
+
+/* worked example: an index card clipped to the page */
+.nr-example {
+    position: relative;
+    margin-top: 1rem;
+    padding: 0.875rem 1.125rem;
+    border: 1px dashed var(--tone-glow);
+    border-radius: 0.5rem;
+    background:
+        linear-gradient(var(--tone-soft), var(--tone-soft)),
+        var(--card-2);
+}
+.nr-example__label {
+    color: var(--tone);
+}
+.nr-example__scenario,
+.nr-example__lead {
+    font-family: var(--display);
+    font-size: 1rem;
+    color: var(--ink);
+}
+.nr-example__steps {
+    color: var(--ink);
+}
+.nr-example__others,
+.nr-example__note {
+    color: var(--ink-2);
+}
+
+/* developer comments: a pulled quote */
+.nr-notes {
+    border: 0;
+    border-left: 2px solid var(--rule-strong);
+    border-radius: 0;
+    background: none;
+}
+.nr-notes__text {
+    color: var(--ink-2);
+    font-family: var(--display);
+    font-size: 0.95rem;
+}
+
+/* tags: small stamps */
+.nr-tag {
+    border-radius: 999px;
+    background: var(--card);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+.nr-status,
+.nr-event {
+    border-radius: 999px;
+}
+
+/* show/hide details */
+.nr-details-btn {
+    border-color: var(--rule-strong);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--accent-ink);
+}
+.nr-details-btn:hover {
+    background: var(--accent-tint);
+}
+.nr-lines {
+    border-top-color: var(--rule);
+    background: var(--card-2);
+}
+.nr-line__text {
+    color: var(--ink);
+}
+
+/* rules admins set up */
+.nr-rules {
+    border-color: rgba(148, 102, 26, 0.28);
+    background: var(--ochre-tint);
+}
+
+/* watch out: an ochre margin note */
+.nr-watch {
+    border: 1px solid rgba(148, 102, 26, 0.25);
+    border-left: 3px solid var(--ochre);
+    border-radius: 0.625rem;
+    background: var(--ochre-tint);
+}
+.nr-watch__title {
+    color: #6e4c14;
+    font-family: var(--display);
+    font-size: 1.1rem;
+}
+.nr-watch__item {
+    color: var(--ink);
+}
+
+/* ---------- loading card ---------- */
+.nr-prog-backdrop {
+    background: rgba(31, 36, 48, 0.16);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+.nr-prog {
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: 0 28px 60px -24px rgba(31, 36, 48, 0.4);
+}
+.nr-prog__title {
+    font-family: var(--display);
+    font-size: 1.1rem;
+}
+
+/* empty state */
+.nr-empty-state__title {
+    font-family: var(--display);
+    font-size: 1.35rem;
+}
+.nr-empty-state__orb {
+    background: var(--accent-tint);
+    box-shadow: none;
+}
+
+/* full screen: the sticky header becomes frosted paper */
+.nr.is-fullscreen {
+    background: var(--paper);
+}
+.nr.is-fullscreen .nr-hero {
+    background: rgba(246, 247, 251, 0.9);
+    border-bottom: 1px solid var(--rule);
+}
+
+/* ===== Colour and type (2026-12-14): professional sans, livelier accents ===== */
+.nr {
+    font-size: 0.875rem;
+}
+.nr-logo {
+    background: var(--brand-gradient);
+    box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.6);
+}
+.nr-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+.nr-subtitle {
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+}
+.nr-view.is-active {
+    border-image: var(--brand-gradient) 1;
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+    color: var(--ink);
+}
+.nr-view.is-active lightning-icon {
+    --slds-c-icon-color-foreground-default: var(--accent);
+}
+.nr-eyebrow {
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.nr-object {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.nr-summary__text {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+}
+/* numbers: soft tinted tiles, each in its stage colour */
+.nr-stats {
+    gap: 0.75rem;
+    border: 0;
+}
+.nr-stat {
+    border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+    border-radius: 0.875rem;
+    background: linear-gradient(160deg, var(--tone-soft), rgba(255, 255, 255, 0.7) 75%);
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.04);
+}
+.nr-stat:last-child {
+    border-right: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+}
+.nr-stat::after {
+    left: 1rem;
+    width: 2.25rem;
+}
+.nr-stat__value {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+/* timeline nodes: filled with a light wash of the stage colour */
+.nr-node {
+    background: color-mix(in srgb, var(--tone) 10%, #ffffff);
+    font-family: var(--display);
+    font-weight: 700;
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.85);
+}
+.nr-stage::before {
+    border-left: 2px solid color-mix(in srgb, var(--tone) 28%, transparent);
+}
+.nr-stage__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.nr-item {
+    background: rgba(255, 255, 254, 0.94);
+}
+.nr-sum__headline {
+    font-family: var(--sans);
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.nr-sum__label,
+.nr-kind {
+    color: var(--tone);
+}
+.nr-example {
+    border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+    border-left: 3px solid var(--tone);
+    background: linear-gradient(135deg, var(--tone-soft), rgba(255, 255, 255, 0.6));
+}
+.nr-example__scenario,
+.nr-example__lead {
+    font-family: var(--sans);
+    font-size: 0.925rem;
+    font-weight: 500;
+}
+.nr-notes__text {
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-style: italic;
+}
+.nr-watch {
+    background: linear-gradient(135deg, #fff4e5, #fffaf2);
+    border-color: rgba(217, 119, 6, 0.28);
+    border-left-color: #d97706;
+}
+.nr-watch__title {
+    color: #9a3412;
+    font-size: 1rem;
+    font-weight: 700;
+}
+.nr-prog__title {
+    font-size: 1rem;
+    font-weight: 700;
+}
+.nr-empty-state__orb {
+    background: var(--brand-gradient);
+    opacity: 0.18;
+}
+.nr-stat::after {
+    display: none;
+}

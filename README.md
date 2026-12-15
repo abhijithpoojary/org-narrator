@@ -99,12 +99,31 @@ explanations for the org.
 
 ---
 
+## Or use the Chrome extension (nothing to install in the org)
+
+The same four modules also run as a Chrome extension that works in **any org you can log in to**: no
+package, no permission set and no setup. It reads the org with your own Salesforce login, so it only shows
+what your access allows, and nothing goes anywhere except your org. Einstein isn't available there (it needs
+Apex inside the org).
+
+```bash
+npm install
+npm run build:extension
+```
+
+Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick
+`extension/dist`. Open any Salesforce tab and click the Org Narrator button in the toolbar. See
+[extension/README.md](extension/README.md).
+
+---
+
 ## Project layout
 
 | Folder | What's in it |
 | --- | --- |
 | `engine/` | The explanation engine (JavaScript): parses Apex, extracts facts, writes English. Built into a static resource. |
 | `force-app/` | The app: Apex controllers, Lightning web components, custom objects, permission set, tab and app |
+| `extension/` | The Chrome extension: the same screens, reading the org with your browser login |
 | `einstein/` | Optional Einstein add-on (the only code that uses the Models API) |
 | `org-setup/` | Example per-org Tooling connection metadata (see the setup guide); not part of the app |
 | `samples/`, `demo-org/` | Demo automation for trying it out in a dev org |

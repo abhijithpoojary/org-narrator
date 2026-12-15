@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Org Narrator",
+  "short_name": "Org Narrator",
+  "version": "0.1.0",
+  "description": "Explains your Salesforce org in plain English: what runs when a record is saved, where fields are used, and unused fields.",
+  "homepage_url": "https://github.com/abhijithpoojary/org-narrator",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Org Narrator: explain this org",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["cookies", "storage", "unlimitedStorage"],
+  "host_permissions": [
+    "https://*.salesforce.com/*",
+    "https://*.force.com/*",
+    "https://*.salesforce-setup.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

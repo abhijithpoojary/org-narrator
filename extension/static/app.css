@@ -1,0 +1,103 @@
+/* The page around the screens: soft white with gentle colour washes, a slim masthead with the org. */
+:root {
+    color-scheme: light;
+    --paper: #f5f6f8;
+    --card: #fffffe;
+    --ink: #1f2430;
+    --ink-2: #4b5363;
+    --ink-3: #6a7282;
+    --rule: rgba(31, 36, 48, 0.1);
+    --accent: #0f766e;
+    --accent-ink: #0b5e58;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+}
+html, body {
+    margin: 0;
+    min-height: 100%;
+    color: var(--ink);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+/* colour washes: teal top left, blue-violet top right, a hint of peach lower down; fixed, so they stay put */
+html {
+    background:
+        radial-gradient(1100px 620px at -8% -12%, rgba(20, 184, 166, 0.2), transparent 62%),
+        radial-gradient(1000px 620px at 108% -6%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(900px 700px at 85% 105%, rgba(251, 146, 60, 0.12), transparent 60%),
+        radial-gradient(800px 600px at 0% 100%, rgba(168, 85, 247, 0.1), transparent 60%),
+        var(--paper);
+    background-attachment: fixed;
+}
+body {
+    min-height: 100vh;
+}
+#root {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 4px 28px 48px;
+}
+.bar {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 28px 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+}
+.bar[hidden] { display: none; }
+.bar__org {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.bar__org::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    vertical-align: 1px;
+}
+.bar__link {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+.bar__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bar__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* org picker and messages (before an org is chosen) */
+.pick {
+    max-width: 540px;
+    margin: 72px auto;
+    padding: 32px 36px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: rgba(255, 255, 254, 0.92);
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.05), 0 28px 56px -30px rgba(31, 36, 48, 0.35);
+}
+.pick__brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.pick__brand img { width: 40px; height: 40px; }
+.pick h1 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
+.pick p { color: var(--ink-2); font-size: 14.5px; }
+.pick ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+.pick a.org {
+    display: block;
+    padding: 11px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pick a.org:hover { border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+.pick .error { color: #be123c; }

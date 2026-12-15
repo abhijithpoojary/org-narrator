@@ -1,0 +1,101 @@
+/* Field story: a single field's case file. Verdict first, in plain words; evidence below. */
+
+.nr-f {
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+}
+.nr-f-title {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-f-sub,
+.nr-f-help,
+.nr-f-muted {
+    color: var(--ink-3);
+}
+.nr-f-search,
+.nr-f-input {
+    background: var(--field);
+}
+.nr-f-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.nr-f-field__name {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-f-chip {
+    border-radius: 999px;
+    background: var(--card);
+}
+
+/* verdict colours: brick, ochre, sage, stone */
+.nr-f-verdict.is-blocked { --v: #a2453a; }
+.nr-f-verdict.is-caution { --v: #94661a; }
+.nr-f-verdict.is-cannot  { --v: #6f6a5f; }
+.nr-f-verdict.is-clear   { --v: #3f7548; }
+.nr-f-verdict {
+    border: 1px solid color-mix(in srgb, var(--v) 28%, transparent);
+    border-left: 3px solid var(--v);
+    border-radius: 0.625rem;
+    background: color-mix(in srgb, var(--v) 7%, var(--card));
+}
+.nr-f-verdict__title {
+    color: var(--v);
+    letter-spacing: 0.14em;
+}
+.nr-f-verdict__headline {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.nr-f-verdict__advice {
+    color: var(--ink-2);
+    font-family: var(--display);
+}
+
+.nr-f-label {
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+}
+.nr-f-card,
+.nr-f-use {
+    border-color: var(--rule);
+    border-radius: 0.625rem;
+    background: var(--card);
+}
+.nr-f-lines {
+    background: var(--card-2);
+    border-radius: 0.375rem;
+}
+.nr-f-badge {
+    border-radius: 999px;
+}
+.nr-f-conn {
+    border-left-color: var(--accent);
+    background: var(--card-2);
+}
+.nr-f-report-link {
+    color: var(--accent-ink);
+}
+
+/* ===== Colour and type (2026-12-14) ===== */
+.nr-f { background: rgba(255, 255, 254, 0.94); }
+.nr-f-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+.nr-f-field__name { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+.nr-f-verdict.is-blocked { --v: #be123c; }
+.nr-f-verdict.is-caution { --v: #b45309; }
+.nr-f-verdict.is-cannot  { --v: #4b5363; }
+.nr-f-verdict.is-clear   { --v: #15803d; }
+.nr-f-verdict { background: linear-gradient(135deg, color-mix(in srgb, var(--v) 9%, #ffffff), #ffffff); }
+.nr-f-verdict__headline { font-size: 1rem; font-weight: 600; }
+.nr-f-verdict__advice { font-family: var(--sans); }

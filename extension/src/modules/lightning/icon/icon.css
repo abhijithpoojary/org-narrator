@@ -1,0 +1,23 @@
+:host {
+    display: inline-flex;
+    line-height: 0;
+    vertical-align: middle;
+}
+.box {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+}
+.box.xx-small { width: 0.875rem; height: 0.875rem; }
+.box.x-small { width: 1rem; height: 1rem; }
+.box.small { width: 1.5rem; height: 1.5rem; }
+.box.large { width: 3rem; height: 3rem; }
+svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--slds-c-icon-color-foreground-default, currentColor);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

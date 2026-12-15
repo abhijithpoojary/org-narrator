@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Org Narrator for Chrome: light theme
+   Soft white surfaces on a gently tinted page (teal, blue and violet washes),
+   a clean professional sans-serif, and one clear colour per save-order stage.
+   Text contrast stays at WCAG AA or better; nothing is pure black.
+   ========================================================================== */
+
+:host {
+    --paper: #f5f6f8;          /* page (under the colour washes) */
+    --card: #fffffe;           /* raised surfaces */
+    --card-2: #f7f8fb;         /* inset notes */
+    --field: #ffffff;          /* inputs */
+    --ink: #1f2430;            /* body text, 15:1 */
+    --ink-2: #4b5363;          /* secondary text, 7.8:1 */
+    --ink-3: #6a7282;          /* meta text, 4.9:1 */
+    --rule: rgba(31, 36, 48, 0.1);
+    --rule-strong: rgba(31, 36, 48, 0.18);
+    --accent: #0f766e;         /* teal */
+    --accent-ink: #0b5e58;
+    --accent-tint: rgba(15, 118, 110, 0.1);
+    --brand-gradient: linear-gradient(135deg, #0f9488 0%, #2563eb 55%, #7c3aed 100%);
+    --ochre: #b45309;
+    --ochre-tint: #fff4e5;
+    --brick: #be123c;
+    --sage: #15803d;
+    --shadow-soft: 0 1px 2px rgba(31, 36, 48, 0.05), 0 12px 32px -18px rgba(31, 36, 48, 0.22);
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+
+    /* the app's own variables, pointed at the palette */
+    --nr-bg: var(--paper);
+    --nr-surface: var(--card);
+    --nr-surface-2: var(--card);
+    --nr-input: var(--field);
+    --nr-border: var(--rule);
+    --nr-border-strong: var(--rule-strong);
+    --nr-text: var(--ink);
+    --nr-muted: var(--ink-2);
+    --nr-faint: var(--ink-3);
+    --nr-indigo: #4338ca;
+    --nr-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+    font-family: var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* save-order stages: one clear colour each */
+.nr-tone-teal   { --tone: #0f766e; --tone-soft: rgba(20, 184, 166, 0.1);  --tone-glow: rgba(20, 184, 166, 0.35); }
+.nr-tone-indigo { --tone: #4338ca; --tone-soft: rgba(99, 102, 241, 0.1);  --tone-glow: rgba(99, 102, 241, 0.35); }
+.nr-tone-amber  { --tone: #b45309; --tone-soft: rgba(245, 158, 11, 0.12); --tone-glow: rgba(245, 158, 11, 0.4); }
+.nr-tone-violet { --tone: #7e22ce; --tone-soft: rgba(168, 85, 247, 0.1);  --tone-glow: rgba(168, 85, 247, 0.35); }
+.nr-tone-sky    { --tone: #0369a1; --tone-soft: rgba(14, 165, 233, 0.1);  --tone-glow: rgba(14, 165, 233, 0.35); }
+.nr-tone-green  { --tone: #15803d; --tone-soft: rgba(34, 197, 94, 0.1);   --tone-glow: rgba(34, 197, 94, 0.35); }
+
+::selection {
+    background: rgba(37, 99, 235, 0.16);
+}
+
+/* one calm, visible focus ring everywhere (keyboard only) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* shared controls */
+.nr-btn {
+    height: 2.125rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 600;
+    box-shadow: 0 1px 0 rgba(31, 36, 48, 0.04);
+    --slds-c-icon-color-foreground-default: var(--ink-2);
+}
+.nr-btn:hover:not(:disabled) {
+    border-color: rgba(31, 36, 48, 0.3);
+    background: #f7f9fc;
+    transform: none;
+}
+.nr-btn_primary,
+.nr-btn_primary:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--brand-gradient);
+    color: #ffffff;
+    box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.55);
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+.nr-btn_primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+}

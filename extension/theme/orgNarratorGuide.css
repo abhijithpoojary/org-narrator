@@ -1,0 +1,159 @@
+/* Org guide: a small handbook. Contents page with dotted leaders, chapters per business area,
+   each journey a short section with the worked example as an index card. */
+
+.nr-g-intro,
+.nr-g-lead {
+    color: var(--ink-2);
+    font-family: var(--display);
+    font-size: 1rem;
+}
+.nr-g-modes {
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--card);
+}
+.nr-g-mode {
+    border-radius: 999px;
+    color: var(--ink-3);
+}
+.nr-g-mode.is-active {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.nr-g-section {
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+}
+.nr-g-h2 {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-g-p {
+    font-family: var(--display);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+}
+
+/* contents: a book's contents page */
+.nr-g-toc {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    column-gap: 2.5rem;
+    row-gap: 0;
+    margin-top: 1rem;
+}
+.nr-g-toc__item {
+    position: relative;
+    align-items: baseline;
+    padding: 0.4rem 0;
+    border: 0;
+    border-bottom: 1px dotted var(--rule-strong);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 500;
+}
+.nr-g-toc__item:hover {
+    background: none;
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent);
+}
+
+/* chapters */
+.nr-g-area {
+    border: 1px solid var(--rule);
+    border-top: 0;
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+}
+.nr-g-area__head {
+    border-bottom: 1px solid var(--rule);
+}
+.nr-g-area__title {
+    font-family: var(--display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-g-journey {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    background: none;
+    margin: 0 1.25rem;
+    padding: 1.25rem 0 1.25rem;
+}
+.nr-g-journey:first-of-type {
+    border-top: 0;
+}
+.nr-g-journey__title {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.nr-g-lbl {
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+}
+.nr-g-bullets,
+.nr-g-points {
+    color: var(--ink);
+    line-height: 1.6;
+}
+.nr-g-example {
+    border: 1px dashed rgba(74, 93, 140, 0.3);
+    border-radius: 0.5rem;
+    background: rgba(74, 93, 140, 0.05);
+}
+.nr-g-link {
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+.nr-g-process,
+.nr-g-item,
+.nr-g-chain {
+    border-color: var(--rule);
+    background: var(--card);
+}
+.nr-g-process__title,
+.nr-g-item__name {
+    font-family: var(--display);
+    color: var(--ink);
+}
+.nr-g-bar__track {
+    background: rgba(31, 36, 48, 0.1);
+}
+.nr-g-bar__fill {
+    background: var(--accent);
+}
+.nr-g-search,
+.nr-g-area-input {
+    border-color: var(--rule-strong);
+    background: var(--field);
+    color: var(--ink);
+}
+
+/* ===== Colour and type (2026-12-14) ===== */
+.nr-g-intro, .nr-g-lead { font-family: var(--sans); font-size: 0.925rem; }
+.nr-g-mode.is-active { background: var(--brand-gradient); color: #ffffff; }
+.nr-g-section, .nr-g-area { background: rgba(255, 255, 254, 0.94); }
+.nr-g-area { border-top: 3px solid #14b8a6; }
+.nr-g-h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.nr-g-p { font-family: var(--sans); font-size: 0.925rem; }
+.nr-g-toc__item { font-family: var(--sans); font-size: 0.9rem; font-weight: 500; }
+.nr-g-toc__item:hover { color: var(--accent); }
+.nr-g-area__title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; }
+.nr-g-journey__title { font-size: 1.02rem; font-weight: 700; color: #0b5e58; }
+.nr-g-lbl { color: #4338ca; }
+.nr-g-example { border: 1px solid rgba(99, 102, 241, 0.22); border-left: 3px solid #6366f1; background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(255, 255, 255, 0.6)); }
+.nr-g-bar__fill { background: var(--brand-gradient); }

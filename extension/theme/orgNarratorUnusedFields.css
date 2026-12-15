@@ -1,0 +1,121 @@
+/* Unused fields: a tidy audit list. Filters are index cards; each field is a short entry. */
+
+:host {
+    --nr-rose: #a2453a;
+    --nr-amber: #94661a;
+    --nr-teal: #3f7548;
+}
+.nr-u-title,
+.nr-u-scan__title {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-u-subtitle {
+    color: var(--ink-2);
+    font-family: var(--display);
+    font-size: 1rem;
+}
+.nr-u-scan {
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+}
+.nr-u-select,
+.nr-u-search {
+    border-color: var(--rule-strong);
+    background: var(--field);
+    color: var(--ink);
+}
+
+/* filter cards */
+.nr-u-tile {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--tone);
+    border-radius: 0.625rem;
+    background: var(--card);
+    box-shadow: none;
+}
+.nr-u-tile:hover {
+    border-color: var(--rule-strong);
+    border-top-color: var(--tone);
+    transform: none;
+}
+.nr-u-tile.is-active {
+    border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+    border-top-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 6%, var(--card));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 12%, transparent);
+}
+.nr-u-tile__n {
+    color: var(--tone);
+    font-family: var(--display);
+    font-size: 1.9rem;
+    font-weight: 600;
+}
+.nr-u-tile__label {
+    color: var(--ink-3);
+    letter-spacing: 0.12em;
+}
+
+/* entries */
+.nr-u-card {
+    border: 1px solid var(--rule);
+    border-radius: 0.625rem;
+    background: var(--card);
+}
+.nr-u-card:hover {
+    border-color: var(--rule-strong);
+}
+.nr-u-field {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nr-u-verdict {
+    border-radius: 999px;
+}
+.nr-u-verdict.is-likely { background: rgba(162, 69, 58, 0.1); color: #8f3a30; }
+.nr-u-verdict.is-possibly { background: rgba(148, 102, 26, 0.12); color: #7a5313; }
+.nr-u-verdict.is-inuse { background: rgba(63, 117, 72, 0.12); color: #335f3b; }
+.nr-u-fact {
+    border-radius: 999px;
+}
+.nr-u-link {
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+.nr-u-reasons {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 0.95rem;
+}
+.nr-u-bar__track,
+.nr-u-bar {
+    background: rgba(31, 36, 48, 0.1);
+}
+.nr-u-bar__fill {
+    background: var(--accent);
+}
+
+/* ===== Colour and type (2026-12-14) ===== */
+:host {
+    --nr-rose: #be123c;
+    --nr-amber: #b45309;
+    --nr-teal: #15803d;
+    --nr-indigo: #4338ca;
+}
+.nr-u-title, .nr-u-scan__title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+.nr-u-subtitle { font-family: var(--sans); font-size: 0.925rem; }
+.nr-u-scan, .nr-u-card { background: rgba(255, 255, 254, 0.94); }
+.nr-u-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 9%, #ffffff), #ffffff 75%); }
+.nr-u-tile__n { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+.nr-u-field { font-size: 0.975rem; font-weight: 650; }
+.nr-u-verdict.is-likely { background: rgba(225, 29, 72, 0.1); color: #9f1239; }
+.nr-u-verdict.is-possibly { background: rgba(245, 158, 11, 0.14); color: #92400e; }
+.nr-u-verdict.is-inuse { background: rgba(34, 197, 94, 0.13); color: #166534; }
+.nr-u-reasons { font-family: var(--sans); font-size: 0.875rem; }
+.nr-u-bar__fill { background: var(--brand-gradient); }
